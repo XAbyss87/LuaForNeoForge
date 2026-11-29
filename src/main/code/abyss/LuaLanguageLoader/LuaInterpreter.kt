@@ -2,19 +2,25 @@ package abyss.LuaLanguageLoader
 
 import abyss.LuaCore
 import abyss.eventHandlers.GlobalEvents
-import abyss.luaObjects.LuaAPI
+import abyss.luaObjects.LuaAPI.LuaAPI
 import net.neoforged.bus.api.IEventBus
-import party.iroiro.luajava.lua55.Lua55
+import party.iroiro.luajava.luajit.LuaJit
 
 // Handles the Lua interpreter and helper scripts
 internal object LuaModsLoader {
 
-    internal val lua = Lua55()
+    var lua: LuaJit
 
     init {
+        try { lua = LuaJit() }
+        catch (e: Exception){
+            throw Exception("Failed to initialize Lua interpreter / $e")
+        }
+
         lua.openLibraries()
         lua.set("Events", GlobalEvents)
         loadLuaEnvHelper()
+
     }
 
     internal fun loadLuaEnvHelper() {

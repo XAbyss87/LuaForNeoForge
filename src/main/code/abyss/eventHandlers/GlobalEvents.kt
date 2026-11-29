@@ -1,13 +1,14 @@
 package abyss.eventHandlers
 
-import abyss.LuaCore.ID
-import net.neoforged.bus.api.SubscribeEvent
-import net.neoforged.fml.common.EventBusSubscriber
+import abyss.LuaCore
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
+import net.neoforged.fml.event.lifecycle.FMLConstructModEvent
+import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.entity.player.PlayerEvent
 
 // Shared events for all mods
 // Custom event implementation for mods will eventually go here - maybe
-@EventBusSubscriber(modid = ID)
+
 object GlobalEvents : EventRegistry() {
     // Custom events
     fun onStart(){
@@ -18,10 +19,21 @@ object GlobalEvents : EventRegistry() {
         callEvent("onRegister")
     }
 
-    // NeoForge events
-    @SubscribeEvent
-    fun onPlayerLoggedIn(event: PlayerEvent.PlayerLoggedInEvent) {
-        val player = event.entity
-        callEvent("onPlayerJoin", player)
+    init {
+        bridgeNeoForge(
+            NeoForge.EVENT_BUS,
+            PlayerEvent.PlayerLoggedInEvent::class.java,
+            "onPlayerJoin"
+        ) { event -> arrayOf(event.entity) }
+
+        // Call LuaCore.initialize() after FMLConstructModEvent
+
+        HookLifeTimeEvent(FMLConstructModEvent::class.java) {
+            LuaCore.initialize()
+        }
+
+        HookLifeTimeEvent(FMLCommonSetupEvent::class.java) {
+            onStart()
+        }
     }
 }
