@@ -93,16 +93,17 @@ configurations { bundledLuaRuntime }
 dependencies {
     implementation 'thedarkcolour:kotlinforforge-neoforge:5.13.0'
     compileOnly 'party.iroiro.luajava:luajava:4.1.0'
-    compileOnly 'party.iroiro.luajava:lua55:4.1.0'
+    compileOnly 'party.iroiro.luajava:luajit:4.1.0'
 
     // Keep LuaJava classes and native libraries in the mod's Java module.
     bundledLuaRuntime 'party.iroiro.luajava:luajava:4.1.0'
-    bundledLuaRuntime 'party.iroiro.luajava:lua55:4.1.0'
-    bundledLuaRuntime 'party.iroiro.luajava:lua55-platform:4.1.0:natives-desktop'
+    bundledLuaRuntime 'party.iroiro.luajava:luajit:4.1.0'
+    bundledLuaRuntime 'party.iroiro.luajava:luajit-platform:4.1.0:natives-desktop'
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
+
 
 tasks.named('test', Test) {
     useJUnitPlatform()

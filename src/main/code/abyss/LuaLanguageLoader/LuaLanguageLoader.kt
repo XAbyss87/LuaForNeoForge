@@ -5,15 +5,9 @@ import net.neoforged.fml.ModContainer
 import net.neoforged.neoforgespi.language.IModInfo
 import net.neoforged.neoforgespi.language.IModLanguageLoader
 import net.neoforged.neoforgespi.language.ModFileScanData
-import java.util.concurrent.atomic.AtomicBoolean
 
 // Starting point for Lua mods using NeoForges IModLanguageLoader interface
 class LuaLanguageLoader : IModLanguageLoader {
-
-    companion object {
-        val SubscribedToNeoForgeBus = AtomicBoolean(false)
-    }
-
     init {
         System.out.println("[luafml] Lua mods loader instantiated.")
     }

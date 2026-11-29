@@ -2,7 +2,6 @@ package abyss
 
 import abyss.eventHandlers.GlobalEvents
 import abyss.registers.RegistrationHandler
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 import java.util.concurrent.CopyOnWriteArrayList
@@ -16,7 +15,7 @@ object LuaCore {
     val LOGGER: Logger = LogManager.getLogger(ID)
     // Simple but helpful
     fun luaDebug(text: String){
-        if (DEBUG) println("[luafml - DEBUG]$text")
+        if (DEBUG) println("[luafml - DEBUG] $text")
     }
 
     // Each RegistrationHandler is responsible for registering its respective mod elements and passing its instance
@@ -31,14 +30,5 @@ object LuaCore {
         GlobalEvents.onRegister()
 
         registries.forEach { it.registerAll() }
-        registries.firstOrNull()?.modBus?.addListener(
-            ::onCommonSetup
-        )
-    }
-
-    fun onCommonSetup(event: FMLCommonSetupEvent) {
-        event.enqueueWork {
-            GlobalEvents.onStart()
-        }
     }
 }

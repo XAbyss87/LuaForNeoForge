@@ -2,7 +2,9 @@ package abyss.luaObjects
 
 import abyss.eventHandlers.EventRegistry
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
@@ -30,5 +32,21 @@ class LuaItem(properties: Properties) : Item(properties) {
             stack,
             true
         )
+    }
+
+    override fun interactLivingEntity(
+        stack: ItemStack,
+        player: Player,
+        interactionTarget: LivingEntity,
+        hand: InteractionHand
+    ): InteractionResult {
+
+        val stack = player.getItemInHand(hand)
+
+        if (!player.level().isClientSide()) {
+            events.callEvent("onInteractLivingEntity", stack, player, interactionTarget, hand)
+        }
+
+        return InteractionResult.SUCCESS
     }
 }
