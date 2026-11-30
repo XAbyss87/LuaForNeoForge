@@ -71,8 +71,7 @@ neoForge {
             logLevel = org.slf4j.event.Level.DEBUG
 
             jvmArguments.addAll(
-                    "--enable-native-access=luaforneoforge",
-                    "-Dluajava.native.path=liblua5564.so"
+                    "--enable-native-access=luaforneoforge"
             )
         }
     }
@@ -101,6 +100,9 @@ dependencies {
     bundledLuaRuntime 'party.iroiro.luajava:luajit-platform:4.1.0:natives-desktop'
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testImplementation files(sourceSets.main.compileClasspath)
+    testImplementation 'party.iroiro.luajava:luajava:4.1.0'
+    testImplementation 'party.iroiro.luajava:luajit:4.1.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

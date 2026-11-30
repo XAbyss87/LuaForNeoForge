@@ -6,4 +6,38 @@ The project aims to provide a Lua-based modding framework for Minecraft NeoForge
 
 APIs, internal architecture, and implementation details are subject to change without notice. Features may be incomplete, unstable, or undocumented.
 
-Currently, I am only targeting 1.21.1. 
+Currently, I am only targeting 1.21.1.
+
+### Lua content registration
+
+Require `LuaLibCore` from a mod script and register content while the script is loading, before NeoForge's registry event:
+
+```lua
+local LuaLib = require("LuaLibCore")
+
+local ruby = LuaLib.newItem {
+    name = "ruby",
+    onUse = function(level, player, hand)
+        API:log("Ruby used")
+    end
+}
+
+local rubyBlock = LuaLib.newBlock {
+    name = "ruby_block",
+    onPlace = function(state, level, pos, oldState, movedByPiston)
+        API:log("Ruby block placed")
+    end,
+    blockItem = true
+}
+```
+
+Each constructor takes an options table with a required `name`. Item callbacks (`onUse` and `onInteractLivingEntity`) and block callbacks (`onPlace` and `onBroken`) are optional. `blockItem` is also optional and defaults to `false`. Each constructor returns its deferred registry handle.
+
+Use the message helpers to send a message to a specific client or to the server:
+
+```lua
+LuaLib.clientMessage("Hello player", player)
+LuaLib.serverMessage("Server ready")
+```
+
+`clientMessage` takes the target player. `serverMessage` sends a server-side system message; it does not broadcast to players.

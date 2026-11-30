@@ -9,7 +9,8 @@ import net.neoforged.neoforge.registries.DeferredItem
 
 class RegistryInterface(modID: String, modBus: IEventBus) {
 
-    private val registrationHandler = RegistrationHandler(modID, modBus)
+    @JvmField
+    val registrationHandler = RegistrationHandler(modID, modBus)
 
     fun item(name: String): DeferredItem<LuaItem>? {
         return registrationHandler.registerItem(name)

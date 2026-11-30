@@ -11,7 +11,7 @@ import party.iroiro.luajava.value.LuaValue
 // Framework for custom events system
 open class EventRegistry {
 
-    val listeners = mutableMapOf<String, MutableList<Event>>()
+    private val listeners = mutableMapOf<String, MutableList<Event>>()
 
     fun callEvent(eventName: String, vararg args: Any) {
 

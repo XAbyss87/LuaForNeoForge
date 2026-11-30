@@ -1,0 +1,9 @@
+modLoader = "luafml"
+loaderVersion = "[0.1,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "luatest"
+version = "1.0.0"
+displayName = "Lua Test"
+description = "A test mod written in Lua."

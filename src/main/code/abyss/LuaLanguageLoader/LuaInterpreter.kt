@@ -19,18 +19,22 @@ internal object LuaModsLoader {
 
         lua.openLibraries()
         lua.set("Events", GlobalEvents)
-        loadLuaEnvHelper()
+        loadLuaHelpers()
 
     }
 
-    internal fun loadLuaEnvHelper() {
-        val script = LuaCore::class.java
-            .getResourceAsStream("/abyss/LuaFmlHelpers/EnvironmentManager.lua")
-            ?.bufferedReader()
-            ?.use { it.readText() }
-            ?: error("Failed to load Lua Environment Manager script")
+    private fun readLuaResource(path: String): String = LuaCore::class.java
+        .getResourceAsStream(path)
+        ?.bufferedReader()
+        ?.use { it.readText() }
+        ?: error("Failed to load Lua resource: $path")
 
-        lua.run(script)
+    internal fun loadLuaHelpers() {
+        val environmentHelper = readLuaResource("/abyss/LuaFmlHelpers/EnvironmentManager.lua")
+        val luaLibCore = readLuaResource("/abyss/LuaLib/LuaLibCore.lua")
+
+        lua.set("LuaLibCoreSource", luaLibCore)
+        lua.run(environmentHelper)
     }
 
     internal fun injectLuaMod(modID: String, modBus: IEventBus, source: String, apiInstace: LuaAPI) {
