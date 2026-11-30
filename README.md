@@ -1,66 +1,62 @@
-## Development Status
+# LuaForNeoForge
 
-**LuaForNeoForge is currently in early development and is not ready for use.**
+LuaForNeoForge is an experimental Lua language provider for Minecraft NeoForge. Written in Kotlin, it lets mod authors package Lua scripts as NeoForge mods and use a small helper library to register content and respond to game events.
 
-The project aims to provide a Lua-based modding framework for Minecraft NeoForge written in Kotlin, allowing developers to create mods using Lua instead of Java or Kotlin.
+> **Work in progress:** LuaForNeoForge is in early development and is not ready for use yet. Features may be incomplete or unstable, and APIs and implementation details can change without notice. The current target is Minecraft 1.21.1.
 
-APIs, internal architecture, and implementation details are subject to change without notice. Features may be incomplete, unstable, or undocumented.
+## What it does
 
-Currently, I am only targeting 1.21.1.
+- Loads Lua scripts from a mod JAR and gives each mod its own environment.
+- Registers items, blocks, optional block items, and creative tabs through `LuaLibCore`.
+- Connects Lua callbacks to item interactions, block placement and removal, and mod lifecycle events.
+- Provides helpers for logging and sending player or server messages.
+- Bundles a LuaJIT runtime with the language provider.
 
-### Lua content registration
+## Item registration: Java and Lua
 
-Require `LuaLibCore` from a mod script and register content while the script is loading, before NeoForge's registry event:
+Both examples register `example:ruby` with default item properties. They illustrate registration only; a model, texture, and translation are needed to give the item its intended appearance and name.
+
+**Java with NeoForge 1.21.1** — a mod class creates a deferred register, adds the item, and attaches the register to the mod event bus. This follows the [NeoForge item documentation](https://docs.neoforged.net/docs/1.21.1/items/).
+
+```java
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+@Mod("example")
+public class ExampleMod {
+    private static final DeferredRegister.Items ITEMS =
+            DeferredRegister.createItems("example");
+
+    static {
+        ITEMS.registerSimpleItem("ruby");
+    }
+
+    public ExampleMod(IEventBus modBus) {
+        ITEMS.register(modBus);
+    }
+}
+```
+
+**Lua with LuaForNeoForge** — in `Lua/mod.lua`, use the helper to register the item. The mod ID `example` comes from the mod's metadata.
 
 ```lua
 local LuaLib = require("LuaLibCore")
 
-local ruby = LuaLib.newItem {
-    name = "ruby",
-    onUse = function(level, player, hand)
-        API:log("Ruby used")
-    end
-}
-
-local rubyBlock = LuaLib.newBlock {
-    name = "ruby_block",
-    onPlace = function(state, level, pos, oldState, movedByPiston)
-        API:log("Ruby block placed")
-    end,
-    blockItem = true
+LuaLib.newItem {
+    name = "ruby"
 }
 ```
 
-Item and block constructors take an options table with a required `name`. Item callbacks (`onUse` and `onInteractLivingEntity`) and block callbacks (`onPlace` and `onBroken`) are optional. `blockItem` is also optional and defaults to `false`. Each returns its deferred registry handle.
+LuaForNeoForge creates its own item class to support optional interaction callbacks, so the two items do not have identical interaction behavior. The included [example mod](luatest) shows the metadata and asset layout for a Lua mod.
 
-Create a creative tab with a required `name` and translation-key `title`. The optional `icon` defaults to a diamond when omitted:
+## Documentation
 
-```lua
-LuaLib.newCreativeTab {
-    name = "gems",
-    title = "itemGroup.luatest.gems"
-}
-```
+For development and experimentation, build with JDK 21 using `./gradlew build` (or `gradlew.bat build` on Windows). The provider JAR is written to `build/libs`; a compatible NeoForge installation also needs Kotlin for Forge.
 
-To use a custom icon, pass an `ItemStack`:
+- [Usage guide](docs/usage.md) — setup, packaging a Lua mod, and the included example.
+- [LuaLibCore guide](docs/lualibcore.md) — content registration, callbacks, messaging, and lifecycle hooks.
 
-```lua
-LuaLib.newCreativeTab {
-    name = "ruby_gems",
-    title = "itemGroup.luatest.ruby_gems",
-    icon = ItemStack(Items.EMERALD)
-}
-```
+## License
 
-Register the tab while the mod script is loading, before NeoForge's registry event, just like items and blocks.
-
-Use the message helpers to send a message to a specific client or to the server:
-
-```lua
-LuaLib.clientMessage("Hello player", player)
-LuaLib.serverMessage("Server ready")
-```
-
-`clientMessage` takes the target player. `serverMessage` sends a server-side system message; it does not broadcast to players.
-
-For setup, packaging, and a concise API overview, see the [usage guide](docs/usage.md).
+LuaForNeoForge is licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for additional notices.
