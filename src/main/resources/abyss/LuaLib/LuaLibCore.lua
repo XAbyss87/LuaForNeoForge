@@ -32,7 +32,20 @@ LuaLibCore.newItem = function(options)
     validateCallback(onUse, "onUse")
     validateCallback(onInteractLivingEntity, "onInteractLivingEntity")
 
-    return API.registryInterface.registrationHandler:registerItem(name, onUse, onInteractLivingEntity)
+    local registry = API.registryInterface
+    local item = registry.registrationHandler:registerItem(name)
+    if onUse or onInteractLivingEntity then
+        LuaLibCore.onStartEvent(function()
+            local events = registry:getItem(item).events
+            if onUse then
+                events:RegisterEvent("onUse", onUse)
+            end
+            if onInteractLivingEntity then
+                events:RegisterEvent("onInteractLivingEntity", onInteractLivingEntity)
+            end
+        end)
+    end
+    return item
 end
 
 LuaLibCore.newBlock = function(options)
@@ -48,7 +61,37 @@ LuaLibCore.newBlock = function(options)
     validateCallback(onBroken, "onBroken")
     assert(blockItem == nil or type(blockItem) == "boolean", "blockItem must be a boolean or nil")
 
-    return API.registryInterface.registrationHandler:registerBlock(name, blockItem == true, onPlace, onBroken)
+    local registry = API.registryInterface
+    local block = registry.registrationHandler:registerBlock(name, blockItem == true)
+    if onPlace or onBroken then
+        LuaLibCore.onStartEvent(function()
+            local events = registry:getBlock(block).events
+            if onPlace then
+                events:RegisterEvent("onPlace", onPlace)
+            end
+            if onBroken then
+                events:RegisterEvent("onBroken", onBroken)
+            end
+        end)
+    end
+    return block
+end
+
+LuaLibCore.newCreativeTab = function(options)
+    assert(type(options) == "table", "Creative tab options must be a table")
+
+    local name = options.name
+    local title = options.title
+    local icon = options.icon
+
+    validateName(name, "Creative tab")
+    assert(type(title) == "string" and title ~= "", "Creative tab title must be a non-empty string")
+
+    local registrationHandler = API.registryInterface.registrationHandler
+    if icon == nil then
+        return registrationHandler:registerCreativeTab(name, title)
+    end
+    return registrationHandler:registerCreativeTab(name, title, icon)
 end
 
 LuaLibCore.onRegisterEvent = function(func)

@@ -31,7 +31,28 @@ local rubyBlock = LuaLib.newBlock {
 }
 ```
 
-Each constructor takes an options table with a required `name`. Item callbacks (`onUse` and `onInteractLivingEntity`) and block callbacks (`onPlace` and `onBroken`) are optional. `blockItem` is also optional and defaults to `false`. Each constructor returns its deferred registry handle.
+Item and block constructors take an options table with a required `name`. Item callbacks (`onUse` and `onInteractLivingEntity`) and block callbacks (`onPlace` and `onBroken`) are optional. `blockItem` is also optional and defaults to `false`. Each returns its deferred registry handle.
+
+Create a creative tab with a required `name` and translation-key `title`. The optional `icon` defaults to a diamond when omitted:
+
+```lua
+LuaLib.newCreativeTab {
+    name = "gems",
+    title = "itemGroup.luatest.gems"
+}
+```
+
+To use a custom icon, pass an `ItemStack`:
+
+```lua
+LuaLib.newCreativeTab {
+    name = "ruby_gems",
+    title = "itemGroup.luatest.ruby_gems",
+    icon = ItemStack(Items.EMERALD)
+}
+```
+
+Register the tab while the mod script is loading, before NeoForge's registry event, just like items and blocks.
 
 Use the message helpers to send a message to a specific client or to the server:
 
@@ -41,3 +62,5 @@ LuaLib.serverMessage("Server ready")
 ```
 
 `clientMessage` takes the target player. `serverMessage` sends a server-side system message; it does not broadcast to players.
+
+For setup, packaging, and a concise API overview, see the [usage guide](docs/usage.md).
