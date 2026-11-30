@@ -20,7 +20,7 @@ For example, use this metadata in `META-INF/neoforge.mods.toml`:
 
 ```toml
 modLoader = "luafml"
-loaderVersion = "[0.1,)"
+loaderVersion = "[0.2]"
 license = "All Rights Reserved"
 
 [[mods]]
