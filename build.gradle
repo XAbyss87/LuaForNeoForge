@@ -111,11 +111,13 @@ tasks.named('test', Test) {
     useJUnitPlatform()
 }
 
+def prismLauncherInstanceName = "1.21.1 NeoForge"
+
 // Override with -PprismModsDirectory or a setting in the user Gradle properties.
-def prismDataDirectory = providers.environmentVariable('XDG_DATA_HOME')
-        .orElse(providers.systemProperty('user.home').map { home -> "${home}/.local/share" })
+def prismDataDirectory = providers.systemProperty('user.home')
+        .map { home -> "${home}/.var/app/org.prismlauncher.PrismLauncher/data" }
 def prismModsDirectory = providers.gradleProperty('prismModsDirectory')
-        .orElse(prismDataDirectory.map { data -> "${data}/PrismLauncher/instances/LuaForNeoForgeDev/minecraft/mods" })
+        .orElse(prismDataDirectory.map { data -> "${data}/PrismLauncher/instances/$prismLauncherInstanceName/minecraft/mods" })
 
 tasks.register('deployMod', Copy) {
     group = 'deployment'

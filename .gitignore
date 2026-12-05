@@ -11,6 +11,10 @@ out/
 run/
 runs/
 
+# Tests
+/src/test/
+/luatest/
+
 # Eclipse
 .classpath
 .project
@@ -22,6 +26,7 @@ bin/
 Thumbs.db
 
 # Logs
+/logs/
 *.log
 
 # Local configuration
