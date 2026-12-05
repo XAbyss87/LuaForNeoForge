@@ -1,5 +1,5 @@
 modLoader = "luafml"
-loaderVersion = "[0.1,)"
+loaderVersion = "[0.5]"
 license = "All Rights Reserved"
 
 [[mods]]

@@ -1,0 +1,9 @@
+{
+  "testsound": {
+    "sounds": [
+      {
+        "name": "luatest:testsound"
+      }
+    ]
+  }
+}
